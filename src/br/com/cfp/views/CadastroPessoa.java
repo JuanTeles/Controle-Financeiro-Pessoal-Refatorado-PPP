@@ -6,8 +6,10 @@
 package br.com.cfp.views;
 
 import br.com.cfp.classes.clExceptions;
-import br.com.cfp.classes.clPessoa;
-import br.com.cfp.eventos.clBotoesPessoa;
+import br.com.cfp.domain.Pessoa;
+import br.com.cfp.adapter.in.swing.CadastroPessoaController;
+import br.com.cfp.adapter.out.persistence.JdbcPessoaRepositoryAdapter;
+import br.com.cfp.application.usecase.CadastrarPessoaUseCase;
 import java.awt.event.ActionListener;
 
 /**
@@ -17,12 +19,12 @@ import java.awt.event.ActionListener;
 public class CadastroPessoa extends javax.swing.JInternalFrame {
 
     private ActionListener listener;
-    private clBotoesPessoa botoes = new clBotoesPessoa(this);
+    private CadastroPessoaController botoes;
     private int iCodUsuario;
 
-    public clPessoa getPessoa() throws clExceptions {
+    public Pessoa getPessoa() throws clExceptions {
         //alimentar o objeto com informacoes do textField
-        clPessoa pessoa = new clPessoa();
+        Pessoa pessoa = new Pessoa();
         String numero = txtRG.getText().replace(".", "");
 
         verificaDados();
@@ -47,8 +49,8 @@ public class CadastroPessoa extends javax.swing.JInternalFrame {
         return pessoa;
     }
 
-    public clPessoa limparCampos() {
-        clPessoa pessoa = new clPessoa();
+    public Pessoa limparCampos() {
+        Pessoa pessoa = new Pessoa();
 
         txtCodigo.setText("");
         txtNome.setText("");
@@ -67,6 +69,10 @@ public class CadastroPessoa extends javax.swing.JInternalFrame {
      * Creates new form CadastroPessoa
      */
     public CadastroPessoa(int iCodUsuario) {
+        JdbcPessoaRepositoryAdapter repository = new JdbcPessoaRepositoryAdapter();
+        CadastrarPessoaUseCase useCase = new CadastrarPessoaUseCase(repository);
+        botoes = new CadastroPessoaController(this, useCase);
+
         initComponents();
         cadastrar.addActionListener(botoes);
         cancelar.addActionListener(botoes);
@@ -76,7 +82,7 @@ public class CadastroPessoa extends javax.swing.JInternalFrame {
         this.iCodUsuario = iCodUsuario;
     }
 
-    public clPessoa apagarPessoa(clPessoa pessoa) {
+    public Pessoa apagarPessoa(Pessoa pessoa) {
         // pessoa.apagarPessoa();
         limparCampos();
 
@@ -93,7 +99,7 @@ public class CadastroPessoa extends javax.swing.JInternalFrame {
         }
     }
 
-    public void setPessoa(clPessoa pessoa) throws clExceptions  {
+    public void setPessoa(Pessoa pessoa) throws clExceptions  {
         if (pessoa != null) {
             txtCodigo.setText(Integer.toString(pessoa.getiCodPessoa()));
             txtNome.setText(pessoa.getStrNome());
