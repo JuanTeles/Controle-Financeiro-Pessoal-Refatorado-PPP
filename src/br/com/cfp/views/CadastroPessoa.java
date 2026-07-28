@@ -9,7 +9,9 @@ import br.com.cfp.classes.clExceptions;
 import br.com.cfp.domain.Pessoa;
 import br.com.cfp.adapter.in.swing.CadastroPessoaController;
 import br.com.cfp.adapter.out.persistence.JdbcPessoaRepositoryAdapter;
+import br.com.cfp.application.usecase.BuscarPessoaUseCase;
 import br.com.cfp.application.usecase.CadastrarPessoaUseCase;
+import br.com.cfp.application.usecase.ExcluirPessoaUseCase;
 import java.awt.event.ActionListener;
 
 /**
@@ -70,8 +72,10 @@ public class CadastroPessoa extends javax.swing.JInternalFrame {
      */
     public CadastroPessoa(int iCodUsuario) {
         JdbcPessoaRepositoryAdapter repository = new JdbcPessoaRepositoryAdapter();
-        CadastrarPessoaUseCase useCase = new CadastrarPessoaUseCase(repository);
-        botoes = new CadastroPessoaController(this, useCase);
+        CadastrarPessoaUseCase cadastrarUseCase = new CadastrarPessoaUseCase(repository);
+        ExcluirPessoaUseCase excluirUseCase = new ExcluirPessoaUseCase(repository);
+        BuscarPessoaUseCase buscarUseCase = new BuscarPessoaUseCase(repository);
+        botoes = new CadastroPessoaController(this, cadastrarUseCase, excluirUseCase, buscarUseCase);
 
         initComponents();
         cadastrar.addActionListener(botoes);
